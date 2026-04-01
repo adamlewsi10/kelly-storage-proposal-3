@@ -1,0 +1,862 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proposal — Kelly's Storage</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --accent: #2E7D32;
+  --accent-hover: #1B5E20;
+  --accent-light: rgba(46, 125, 50, 0.08);
+  --secondary: #1a3a1a;
+  --text-dark: #1a1a1a;
+  --text-med: #4a4a4a;
+  --text-light: #777777;
+  --bg-white: #ffffff;
+  --bg-light: #f8f9fa;
+  --border-color: rgba(0,0,0,0.06);
+  --border-radius: 12px;
+  --shadow-sm: 0 4px 6px rgba(0,0,0,0.05);
+  --shadow-md: 0 10px 30px rgba(0,0,0,0.08);
+  --nav-height: 70px;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  --max-width: 1200px;
+  --color-success: #22c55e;
+  --color-warning: #f59e0b;
+  --color-danger: #ef4444;
+  --ws-data: #1565C0;
+  --ws-marketing: #2E7D32;
+  --ws-service: #7B1FA2;
+  --kelly-orange: #E8712B;
+  --kelly-b2b: #1565C0;
+  --kelly-student: #7B1FA2;
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:var(--nav-height)}
+body{font-family:var(--font-body);background:var(--bg-white);color:var(--text-dark);line-height:1.7;-webkit-font-smoothing:antialiased}
+
+.container{max-width:var(--max-width);margin:0 auto;padding:0 32px}
+
+/* NAV */
+nav{position:fixed;top:0;left:0;width:100%;height:var(--nav-height);background:rgba(255,255,255,.95);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--border-color);z-index:1000;display:flex;align-items:center}
+.nav-inner{max-width:var(--max-width);margin:0 auto;padding:0 32px;width:100%;display:flex;gap:28px;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.nav-inner::-webkit-scrollbar{display:none}
+.nav-link{text-decoration:none;color:var(--text-light);font-size:.82rem;font-weight:500;text-transform:uppercase;letter-spacing:.5px;white-space:nowrap;padding:8px 0;position:relative;transition:color .3s;flex-shrink:0}
+.nav-link:hover{color:var(--text-dark)}
+.nav-link.active{color:var(--accent)}
+.nav-link.active::after{content:'';position:absolute;bottom:0;left:0;width:100%;height:2px;background:var(--accent);border-radius:1px}
+
+/* REVEAL */
+.reveal{opacity:1;transform:translateY(0);transition:opacity .8s ease-out,transform .8s ease-out}
+.reveal-init{opacity:0;transform:translateY(30px)}
+.reveal.active{opacity:1;transform:translateY(0)}
+
+/* SECTIONS */
+section{padding:100px 0;min-height:50vh;display:flex;align-items:center}
+section:nth-child(odd){background:var(--bg-white)}
+section:nth-child(even){background:var(--bg-light)}
+section:first-of-type{margin-top:var(--nav-height)}
+.section-label{font-size:.75rem;font-weight:600;text-transform:uppercase;letter-spacing:.12em;color:var(--accent);margin-bottom:12px}
+.section-title{font-size:clamp(1.75rem,3.5vw,2.5rem);font-weight:700;color:var(--text-dark);letter-spacing:-.02em;margin-bottom:20px;line-height:1.2}
+.section-subtitle{font-size:1.15rem;color:var(--text-med);max-width:680px;line-height:1.7}
+
+/* HERO */
+.hero{min-height:70vh;text-align:center;justify-content:center;padding:120px 32px 80px;background:var(--bg-white)!important}
+.hero .container{max-width:800px}
+.hero .section-title{font-size:clamp(2.25rem,5vw,3.5rem);margin-bottom:16px}
+.hero .section-subtitle{font-size:1.15rem;margin:0 auto 32px;max-width:680px}
+.hero .meta{font-size:.85rem;color:var(--text-light)}
+
+/* STAT STRIP */
+.stat-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:20px;margin-top:48px}
+.stat-item{background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--border-radius);padding:28px 20px;text-align:center;box-shadow:var(--shadow-sm);transition:transform .3s,box-shadow .3s}
+.stat-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.stat-item .number{font-size:2rem;font-weight:700;color:var(--accent);margin-bottom:6px}
+.stat-item .label{font-size:.82rem;color:var(--text-light);font-weight:500}
+
+/* OUTCOME CARDS */
+.outcomes-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px;margin-top:40px}
+.outcome-card{background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--border-radius);padding:32px;box-shadow:var(--shadow-sm);transition:transform .3s,box-shadow .3s}
+.outcome-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.outcome-tag{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);background:var(--accent-light);padding:3px 10px;border-radius:4px;margin-bottom:12px}
+.outcome-card h3{font-size:1.05rem;font-weight:600;color:var(--text-dark);margin-bottom:10px}
+.outcome-card .desc{font-size:.92rem;color:var(--text-med);line-height:1.6}
+.outcome-card .roi{font-size:.85rem;color:var(--color-success);font-style:italic;margin-top:12px;font-weight:500}
+
+/* ORGANOGRAM */
+.org-chart{max-width:800px;margin:40px auto 0;text-align:center}
+.org-parent{background:var(--accent);color:#fff;border-radius:var(--border-radius);padding:20px 32px;display:inline-block;font-weight:700;font-size:1.1rem;box-shadow:var(--shadow-md)}
+.org-connector{display:flex;justify-content:center;padding:12px 0}
+.org-connector-line{width:2px;height:32px;background:var(--accent)}
+.org-branch{display:flex;justify-content:center;align-items:flex-start;position:relative;padding-top:0}
+.org-branch::before{content:'';position:absolute;top:0;left:25%;right:25%;height:2px;background:var(--accent)}
+.org-children{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;width:100%;position:relative}
+.org-child{position:relative;padding-top:24px}
+.org-child::before{content:'';position:absolute;top:0;left:50%;width:2px;height:24px;background:var(--accent)}
+.org-child-box{border:2px solid var(--border-color);border-radius:10px;padding:16px 12px;text-align:center;background:var(--bg-white);transition:border-color .2s,box-shadow .2s}
+.org-child-box:hover{box-shadow:var(--shadow-md)}
+.org-child-box h4{font-size:.88rem;font-weight:700;margin-bottom:4px}
+.org-child-box p{font-size:.75rem;color:var(--text-light)}
+.org-child-box.b2c{border-color:var(--accent)}
+.org-child-box.b2c h4{color:var(--accent)}
+.org-child-box.b2b{border-color:var(--kelly-b2b)}
+.org-child-box.b2b h4{color:var(--kelly-b2b)}
+.org-child-box.student{border-color:var(--kelly-student)}
+.org-child-box.student h4{color:var(--kelly-student)}
+.org-child-box.removals{border-color:var(--kelly-orange)}
+.org-child-box.removals h4{color:var(--kelly-orange)}
+
+/* ARCHITECTURE DIAGRAM */
+.arch-toggle{display:flex;gap:0;margin:40px auto 0;max-width:360px;background:var(--bg-light);border-radius:8px;border:1px solid var(--border-color);overflow:hidden}
+.arch-toggle-btn{flex:1;padding:12px 20px;font-family:var(--font-body);font-size:.85rem;font-weight:600;border:none;cursor:pointer;background:transparent;color:var(--text-light);transition:all .25s;text-align:center}
+.arch-toggle-btn.active{background:var(--text-dark);color:#fff;border-radius:6px;box-shadow:var(--shadow-sm)}
+.arch-toggle-btn.active.before{background:#C62828}
+.arch-toggle-btn.active.after{background:var(--accent)}
+.arch-view{display:none;margin-top:36px}
+.arch-view.active{display:block}
+.arch-diagram{max-width:900px;margin:0 auto}
+.arch-layer{border:2px dashed rgba(0,0,0,.1);border-radius:16px;padding:24px 28px;text-align:center;position:relative}
+.arch-layer.hubspot{border:2px solid var(--accent);background:var(--accent-light)}
+.arch-layer-title{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;margin-bottom:14px;color:var(--text-light)}
+.arch-layer.hubspot .arch-layer-title{color:var(--accent)}
+.arch-badges{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+.arch-badge{background:var(--bg-white);border:1px solid var(--border-color);border-radius:8px;padding:8px 16px;font-size:.82rem;font-weight:500;color:var(--text-dark);white-space:nowrap}
+.arch-badge.hub{background:var(--bg-light);border-color:rgba(0,0,0,.08);white-space:normal;text-align:center;line-height:1.4}
+.arch-badge.hub small{display:block;font-size:.72rem;font-weight:400;color:var(--text-light);margin-top:2px}
+.arch-badge.crm{font-weight:600;font-size:.88rem;padding:10px 24px;width:100%;max-width:560px;white-space:normal;text-align:center;line-height:1.4}
+.arch-hub-row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:8px}
+.arch-hub-row .arch-badge{flex:1 1 auto;min-width:180px;max-width:280px;text-align:center}
+.arch-arrow{text-align:center;padding:10px 0;color:rgba(0,0,0,.2);font-size:1.2rem;line-height:1}
+.arch-data-layer{background:var(--text-dark);border-radius:10px;padding:14px 24px;text-align:center;margin-top:20px}
+.arch-data-layer p{font-size:.82rem;color:rgba(255,255,255,.85);font-weight:500}
+.arch-badge.legacy{background:#FFF3E0;border-color:#FFB74D;color:#E65100}
+.arch-badge.pain{background:#FFEBEE;border-color:#EF9A9A;color:#C62828;font-style:italic;font-size:.78rem}
+.arch-layer.fragmented{border-color:#EF9A9A;border-style:dashed}
+.arch-layer.fragmented .arch-layer-title{color:#C62828}
+.eco-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px;padding-top:32px;border-top:1px solid var(--border-color)}
+.eco-col h4{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;font-weight:700;margin-bottom:12px}
+.eco-col.retiring h4{color:#C62828}
+.eco-col.continuing h4{color:var(--ws-data)}
+.eco-col.arriving h4{color:var(--accent)}
+.eco-pill{display:inline-block;font-size:.8rem;font-weight:500;padding:5px 14px;border-radius:20px;margin:2px 3px 2px 0}
+.eco-pill.retiring{background:#FFEBEE;color:#C62828}
+.eco-pill.continuing{background:#E3F2FD;color:#1565C0}
+.eco-pill.arriving{background:#E8F5E9;color:#2E7D32}
+
+/* PORTAL CONSOLIDATION */
+.portal-visual{margin:48px auto 0;max-width:800px;padding:32px;background:var(--bg-white);border:1px solid var(--border-color);border-radius:16px;box-shadow:var(--shadow-sm)}
+.portal-visual h3{font-size:1.2rem;font-weight:700;text-align:center;margin-bottom:28px;color:var(--text-dark)}
+.portals-row{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:24px}
+.portal-box{border-radius:10px;padding:20px;text-align:center;border:1px solid var(--border-color);background:var(--bg-light)}
+.portal-box.b2c{border-color:rgba(46,125,50,.3);background:rgba(46,125,50,.04)}
+.portal-box.b2b{border-color:rgba(21,101,192,.3);background:rgba(21,101,192,.04)}
+.portal-box.student{border-color:rgba(123,31,162,.3);background:rgba(123,31,162,.04)}
+.portal-box h4{font-size:14px;font-weight:700;margin-bottom:6px}
+.portal-box.b2c h4{color:var(--accent)}
+.portal-box.b2b h4{color:var(--kelly-b2b)}
+.portal-box.student h4{color:var(--kelly-student)}
+.portal-box p{font-size:12px;color:var(--text-light)}
+.portal-box .stat-sm{font-size:11px;color:var(--text-light);margin-top:8px}
+.merge-arrow{text-align:center;font-size:2rem;color:var(--accent);margin:8px 0;line-height:1}
+.unified-box{border:2px solid var(--accent);border-radius:12px;padding:24px;background:var(--accent-light);text-align:center}
+.unified-box h4{font-size:16px;font-weight:700;color:var(--accent);margin-bottom:8px}
+.unified-box p{font-size:13px;color:var(--text-med);margin-bottom:16px}
+.brand-tags{display:flex;justify-content:center;gap:10px;flex-wrap:wrap}
+.brand-tag{padding:6px 16px;border-radius:20px;font-size:12px;font-weight:600}
+.brand-tag.b2c{background:rgba(46,125,50,.12);color:var(--accent)}
+.brand-tag.b2b{background:rgba(21,101,192,.12);color:var(--kelly-b2b)}
+.brand-tag.student{background:rgba(123,31,162,.12);color:var(--kelly-student)}
+.brand-tag.removals{background:rgba(232,113,43,.12);color:var(--kelly-orange)}
+
+/* APPROACH */
+.workstreams-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.workstream-card{background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--border-radius);padding:32px;position:relative;overflow:hidden;box-shadow:var(--shadow-sm);transition:transform .3s,box-shadow .3s}
+.workstream-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.workstream-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent)}
+.workstream-card .ws-icon{font-size:1.5rem;margin-bottom:16px}
+.workstream-card h3{font-size:1.05rem;font-weight:600;color:var(--text-dark);margin-bottom:14px}
+.workstream-card ul{list-style:none}
+.workstream-card ul li{font-size:.88rem;color:var(--text-med);padding:5px 0;padding-left:18px;position:relative}
+.workstream-card ul li::before{content:'\2192';position:absolute;left:0;color:var(--accent);font-size:.85rem}
+
+/* PHASES */
+.phase-block{margin-top:48px;padding-top:48px;border-top:1px solid var(--border-color)}
+.phase-block:first-of-type{margin-top:40px;padding-top:0;border-top:none}
+.phase-header{margin-bottom:28px}
+.phase-number{font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:6px}
+.phase-header h3{font-size:1.4rem;font-weight:700;color:var(--text-dark);margin-bottom:4px}
+.phase-header .phase-date{font-size:.9rem;color:var(--text-light)}
+
+/* Expandable deliverables */
+.deliverable{border:1px solid var(--border-color);border-radius:8px;margin-bottom:8px;overflow:hidden;background:var(--bg-white)}
+.deliverable-toggle{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 24px;background:none;border:none;cursor:pointer;text-align:left;font-family:var(--font-body);font-size:.88rem;font-weight:500;color:var(--text-dark);transition:background .15s}
+.deliverable-toggle:hover{background:var(--bg-light)}
+.deliverable-toggle .chevron{flex-shrink:0;width:18px;height:18px;display:flex;align-items:center;justify-content:center;font-size:.75rem;color:var(--text-light);transition:transform .25s;margin-left:8px}
+.deliverable.open .deliverable-toggle .chevron{transform:rotate(180deg)}
+.deliverable-detail{max-height:0;overflow:hidden;transition:max-height .35s ease}
+.deliverable.open .deliverable-detail{max-height:600px}
+.deliverable-detail-inner{padding:0 24px 18px}
+.deliverable-detail-inner .spec-label{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-bottom:4px;margin-top:10px}
+.deliverable-detail-inner .spec-label:first-child{margin-top:0}
+.deliverable-detail-inner .spec-text{font-size:.82rem;color:var(--text-med);line-height:1.6}
+
+/* GANTT TIMELINE */
+.tl-grid{margin-top:40px}
+.tl-months{display:grid;grid-template-columns:160px repeat(11,1fr);gap:0;margin-bottom:8px;border-bottom:2px solid var(--text-dark)}
+.tl-month{font-size:.72rem;font-weight:700;color:var(--text-dark);text-align:center;padding:8px 0}
+.tl-month:first-child{text-align:right;padding-right:16px;color:transparent}
+.tl-row{display:grid;grid-template-columns:160px repeat(11,1fr);gap:0;align-items:center;margin-bottom:4px;min-height:38px}
+.tl-row-label{font-size:.8rem;font-weight:600;text-align:right;padding-right:16px;color:var(--text-dark);white-space:nowrap}
+.tl-bar{border-radius:6px;height:34px;display:flex;align-items:center;padding:0 12px;font-size:.72rem;font-weight:600;letter-spacing:.3px;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.1);transition:transform .15s;cursor:default}
+.tl-bar:hover{transform:scaleY(1.08)}
+.tl-bar.data{background:var(--ws-data)}
+.tl-bar.marketing{background:var(--ws-marketing)}
+.tl-bar.service{background:var(--ws-service)}
+.tl-bar.kt{background:var(--color-warning)}
+.tl-bar.integration{background:var(--kelly-orange)}
+.tl-spacer{height:6px;display:grid;grid-template-columns:160px repeat(11,1fr)}
+.tl-phase-marker{display:grid;grid-template-columns:160px repeat(11,1fr);margin:16px 0 8px}
+.tl-phase-label{grid-column:span 12;font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);padding-bottom:4px;border-bottom:1px dashed rgba(0,0,0,.08)}
+.tl-legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;padding-top:12px;border-top:1px solid var(--border-color)}
+.tl-legend-item{display:flex;align-items:center;gap:6px;font-size:.78rem;color:var(--text-light)}
+.tl-legend-dot{width:12px;height:12px;border-radius:3px}
+
+/* MILESTONES */
+.tl-milestones{margin-top:48px}
+.tl-milestones-title{font-size:1.2rem;font-weight:700;color:var(--text-dark);margin-bottom:20px}
+.tl-ms-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.tl-ms{background:var(--bg-light);border:2px solid var(--border-color);border-radius:var(--border-radius);padding:24px 18px;text-align:center;position:relative;overflow:hidden;transition:border-color .2s,box-shadow .2s}
+.tl-ms:hover{box-shadow:var(--shadow-md)}
+.tl-ms::before{content:'';position:absolute;top:0;left:0;right:0;height:4px}
+.tl-ms.ms-data::before{background:var(--ws-data)}
+.tl-ms.ms-data:hover{border-color:var(--ws-data)}
+.tl-ms.ms-mkt::before{background:var(--accent)}
+.tl-ms.ms-mkt:hover{border-color:var(--accent)}
+.tl-ms.ms-svc::before{background:var(--ws-service)}
+.tl-ms.ms-svc:hover{border-color:var(--ws-service)}
+.tl-ms.ms-mvp::before{background:var(--accent)}
+.tl-ms.ms-mvp:hover{border-color:var(--accent)}
+.tl-ms-icon{font-size:1.6rem;margin-bottom:6px}
+.tl-ms-when{font-size:1.8rem;font-weight:700;color:var(--text-dark);line-height:1}
+.tl-ms-label{font-size:.65rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-light);margin-top:2px;margin-bottom:8px;font-weight:600}
+.tl-ms-name{font-size:.88rem;font-weight:700;color:var(--text-dark)}
+.tl-ms-desc{font-size:.78rem;color:var(--text-light);margin-top:4px;line-height:1.4}
+
+/* INVESTMENT */
+.invest-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;margin-top:40px}
+.invest-card{background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--border-radius);padding:36px 28px;text-align:center;box-shadow:var(--shadow-sm);transition:transform .3s,box-shadow .3s;position:relative;overflow:hidden}
+.invest-card:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.invest-card::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:var(--accent)}
+.invest-card.primary{border-color:var(--accent);border-width:2px}
+.invest-card .invest-phase{font-size:.7rem;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--accent);margin-bottom:8px}
+.invest-card .invest-name{font-size:1.05rem;font-weight:700;color:var(--text-dark);margin-bottom:4px}
+.invest-card .invest-timing{font-size:.82rem;color:var(--text-light);margin-bottom:20px}
+.invest-card .invest-amount{font-size:1.8rem;font-weight:700;color:var(--accent);line-height:1.2}
+.invest-card .invest-note{font-size:.82rem;color:var(--text-light);margin-top:8px;line-height:1.5}
+.invest-total{margin-top:28px;padding:28px;background:var(--bg-light);border:1px solid var(--border-color);border-radius:var(--border-radius);text-align:center}
+.invest-total .invest-total-label{font-size:.78rem;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-light);margin-bottom:8px}
+.invest-total .invest-total-note{font-size:.88rem;color:var(--text-light);margin-top:8px}
+
+/* PROOF POINTS */
+.proof-points{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:24px;margin-top:40px}
+.proof-point{background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--border-radius);padding:32px;box-shadow:var(--shadow-sm);transition:transform .3s,box-shadow .3s}
+.proof-point:hover{transform:translateY(-3px);box-shadow:var(--shadow-md)}
+.proof-point .stat{font-size:1.6rem;font-weight:700;color:var(--accent);margin-bottom:10px}
+.proof-point .detail{font-size:.92rem;color:var(--text-med);line-height:1.6}
+.siloy-bar{text-align:center;margin-top:48px;padding-top:32px;border-top:1px solid var(--border-color)}
+.siloy-label{font-size:.7rem;text-transform:uppercase;letter-spacing:.12em;color:var(--text-light);margin-bottom:10px;font-weight:600}
+.siloy-partners{font-size:.88rem;color:var(--text-light)}
+.siloy-partners strong{color:var(--accent)}
+.siloy-tagline{font-size:.82rem;color:var(--text-light);margin-top:6px;font-style:italic}
+
+/* NEXT STEPS */
+.next-steps-list{margin-top:40px;counter-reset:nextstep;display:grid;gap:20px}
+.next-step-item{background:var(--bg-white);border:1px solid var(--border-color);border-radius:var(--border-radius);padding:28px 32px;display:flex;align-items:start;gap:20px;box-shadow:var(--shadow-sm);transition:transform .3s,box-shadow .3s}
+.next-step-item:hover{transform:translateY(-2px);box-shadow:var(--shadow-md)}
+.next-step-item::before{counter-increment:nextstep;content:counter(nextstep);flex-shrink:0;width:40px;height:40px;background:var(--accent-light);color:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.95rem;font-weight:700}
+.next-step-item p{font-size:.95rem;color:var(--text-med);line-height:1.6}
+.next-step-item strong{color:var(--text-dark)}
+
+/* CTA */
+.cta-box{margin-top:60px;padding:48px 32px;background:var(--bg-light);border:1px solid var(--border-color);border-radius:var(--border-radius);text-align:center}
+.btn{display:inline-block;padding:16px 36px;background:var(--accent);color:#fff;font-size:1rem;font-weight:600;border-radius:8px;text-decoration:none;transition:background .2s,transform .2s,box-shadow .2s;box-shadow:0 4px 14px rgba(46,125,50,.3)}
+.btn:hover{background:var(--accent-hover);transform:translateY(-2px);box-shadow:0 6px 20px rgba(46,125,50,.4)}
+
+/* FOOTER */
+footer{padding:40px 32px;text-align:center;border-top:1px solid var(--border-color);background:var(--bg-white)}
+footer p{font-size:.85rem;color:var(--text-light)}
+
+/* RESPONSIVE */
+@media(max-width:768px){
+  section{padding:70px 0}
+  .hero{min-height:50vh;padding:100px 24px 60px}
+  .stat-strip{grid-template-columns:repeat(2,1fr)}
+  .workstreams-grid{grid-template-columns:1fr}
+  .outcomes-grid{grid-template-columns:1fr}
+  .eco-summary{grid-template-columns:1fr}
+  .arch-hub-row{flex-direction:column;align-items:center}
+  .arch-hub-row .arch-badge{max-width:100%}
+  .tl-grid{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .tl-months,.tl-row,.tl-spacer,.tl-phase-marker{min-width:800px}
+  .tl-ms-grid{grid-template-columns:repeat(2,1fr)}
+  .invest-grid{grid-template-columns:1fr}
+  .nav-inner{padding:0 16px;gap:20px}
+  .container{padding:0 20px}
+  .portals-row{grid-template-columns:1fr}
+  .org-children{grid-template-columns:repeat(2,1fr)}
+  .proof-points{grid-template-columns:1fr}
+}
+@media(max-width:480px){
+  .hero .section-title{font-size:1.75rem}
+  .stat-strip{grid-template-columns:1fr}
+  .org-children{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-inner">
+    <a href="#intro" class="nav-link">Intro</a>
+    <a href="#outcomes" class="nav-link">Outcomes</a>
+    <a href="#architecture" class="nav-link">Architecture</a>
+    <a href="#approach" class="nav-link">Approach</a>
+    <a href="#phases" class="nav-link">Phases</a>
+    <a href="#timeline" class="nav-link">Timeline</a>
+    <a href="#investment" class="nav-link">Investment</a>
+    <a href="#why-us" class="nav-link">Why Us</a>
+    <a href="#next-steps" class="nav-link">Next</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero" id="intro">
+  <div class="container">
+    <div class="section-label reveal reveal-init">Proposal</div>
+    <h1 class="section-title reveal reveal-init">Kelly's Storage</h1>
+    <p class="section-subtitle reveal reveal-init" style="margin:0 auto 8px;font-size:1.15rem;">HubSpot Portal Consolidation &amp; Operational Transformation</p>
+    <p class="section-subtitle reveal reveal-init" style="margin:0 auto 32px;font-size:1.05rem;">Three portals. Five systems. Twenty spreadsheets. It's time for one platform, one customer view, and a team that can act &mdash; not chase.</p>
+    <div class="stat-strip">
+      <div class="stat-item reveal reveal-init"><div class="number">3</div><div class="label">HubSpot Portals</div></div>
+      <div class="stat-item reveal reveal-init"><div class="number">44K+</div><div class="label">Customer Records</div></div>
+      <div class="stat-item reveal reveal-init"><div class="number">75+</div><div class="label">Years of Heritage</div></div>
+      <div class="stat-item reveal reveal-init"><div class="number">4</div><div class="label">Brands</div></div>
+    </div>
+    <p class="meta reveal reveal-init" style="margin-top:32px;">Prepared by BBD Boom &mdash; HubSpot Elite Solutions Partner (Siloy Group) &mdash; April 2026</p>
+  </div>
+</section>
+
+<!-- OUTCOMES -->
+<section id="outcomes">
+  <div class="container" style="width:100%;">
+    <div class="section-label reveal reveal-init">What Success Looks Like</div>
+    <h2 class="section-title reveal reveal-init">Eight Outcomes, One Platform</h2>
+    <p class="section-subtitle reveal reveal-init">Every deliverable ties back to one of these outcomes. This is what Kelly's is investing in.</p>
+    <div class="outcomes-grid">
+      <div class="outcome-card reveal reveal-init"><div class="outcome-tag">O1</div><h3>Self-Sufficiency</h3><p class="desc">Any team member handles any query from one screen. No system-hopping, no callbacks.</p><p class="roi">&#8593; Zero "I'll call you back" moments</p></div>
+      <div class="outcome-card reveal reveal-init"><div class="outcome-tag">O2</div><h3>Compliance &amp; Audit Trail</h3><p class="desc">Calls, emails, WhatsApp, SMS &mdash; all recorded and searchable against the customer record.</p><p class="roi">&#8593; 60-second compliance retrieval</p></div>
+      <div class="outcome-card reveal reveal-init"><div class="outcome-tag">O3</div><h3>Operational Efficiency</h3><p class="desc">Eliminate 2+ hours/day of manual admin. Replace 20 spreadsheets with HubSpot-native tools.</p><p class="roi">&#8593; Time back for revenue activity</p></div>
+      <div class="outcome-card reveal reveal-init"><div class="outcome-tag">O4</div><h3>Better Customer Experience</h3><p class="desc">Faster resolution. Personalised service. Proactive outreach based on real customer data.</p><p class="roi">&#8593; First-contact resolution rate</p></div>
+      <div class="outcome-card reveal reveal-init"><div class="outcome-tag">O5</div><h3>Reduced Onboarding Time</h3><p class="desc">New starters operational in days, not weeks. One system, documented processes, guided workflows.</p><p class="roi">&#8593; New hire productivity from week one</p></div>
+      <div class="outcome-card reveal reveal-init"><div class="outcome-tag">O6</div><h3>Growth Through Cross-Sell</h3><p class="desc">Automated post-sale campaigns. Referral programmes. Revenue gaps identified and closed.</p><p class="roi">&#8593; Revenue from existing customers</p></div>
+      <div class="outcome-card reveal reveal-init"><div class="outcome-tag">O7</div><h3>Clean Pipeline &amp; Forecasting</h3><p class="desc">Lead object separates qualification from opportunity. HubSpot forecasting replaces spreadsheets.</p><p class="roi">&#8593; Pipeline numbers you can trust</p></div>
+      <div class="outcome-card reveal reveal-init"><div class="outcome-tag">O8</div><h3>Proactive Business Development</h3><p class="desc">Freed-up time redirected to growth. B2B prospecting. Structured account management.</p><p class="roi">&#8593; From firefighting to growth mode</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="container" style="width:100%;">
+    <div class="section-label reveal reveal-init">Architecture</div>
+    <h2 class="section-title reveal reveal-init">How Three Portals Become One</h2>
+    <p class="section-subtitle reveal reveal-init">Toggle between your current fragmented state and the future unified architecture.</p>
+
+    <!-- ORGANOGRAM -->
+    <div class="org-chart reveal reveal-init">
+      <div class="org-parent">Kelly's Storage Group</div>
+      <div class="org-connector"><div class="org-connector-line"></div></div>
+      <div class="org-children">
+        <div class="org-child"><div class="org-child-box b2c"><h4>Kelly's Self Storage</h4><p>B2C &middot; Personal &amp; Business</p></div></div>
+        <div class="org-child"><div class="org-child-box b2b"><h4>Foster Harrington</h4><p>B2B &middot; Document Storage</p></div></div>
+        <div class="org-child"><div class="org-child-box student"><h4>Spaceways</h4><p>Student Storage</p></div></div>
+        <div class="org-child"><div class="org-child-box removals"><h4>Lamberts</h4><p>Removals &amp; Logistics</p></div></div>
+      </div>
+    </div>
+
+    <!-- BEFORE / AFTER TOGGLE -->
+    <div class="arch-toggle reveal reveal-init">
+      <button class="arch-toggle-btn before active" onclick="showArch('before')">Today</button>
+      <button class="arch-toggle-btn after" onclick="showArch('after')">With HubSpot</button>
+    </div>
+
+    <!-- BEFORE STATE -->
+    <div class="arch-view active" id="arch-before">
+      <div class="arch-diagram">
+        <div class="arch-layer">
+          <div class="arch-layer-title">Customer Channels</div>
+          <div class="arch-badges">
+            <span class="arch-badge">Phone</span>
+            <span class="arch-badge">Email (Outlook)</span>
+            <span class="arch-badge">WhatsApp</span>
+            <span class="arch-badge">Website</span>
+            <span class="arch-badge">Walk-in</span>
+          </div>
+        </div>
+        <div class="arch-arrow">&#8595;</div>
+        <div class="arch-layer fragmented">
+          <div class="arch-layer-title">Three Separate HubSpot Portals &mdash; No Shared View</div>
+          <div class="arch-badges">
+            <span class="arch-badge legacy">Kelly's Self Storage (Sales Pro + Marketing Pro)</span>
+            <span class="arch-badge legacy">Kelly's Document Storage (Marketing Pro)</span>
+            <span class="arch-badge legacy">Spaceways (Marketing Pro + Sales Starter)</span>
+          </div>
+          <div class="arch-hub-row" style="margin-top:12px;">
+            <span class="arch-badge pain">No shared customer view</span>
+            <span class="arch-badge pain">Separate logins</span>
+            <span class="arch-badge pain">Overlapping licences</span>
+          </div>
+        </div>
+        <div class="arch-arrow">&#8595;</div>
+        <div class="arch-layer fragmented">
+          <div class="arch-layer-title">Disconnected Operational Systems</div>
+          <div class="arch-badges">
+            <span class="arch-badge legacy">Storeganise</span>
+            <span class="arch-badge legacy">Total Recall</span>
+            <span class="arch-badge legacy">iPlicit</span>
+            <span class="arch-badge legacy">KELLYSOPS Middleware</span>
+            <span class="arch-badge legacy">Boom SMS</span>
+            <span class="arch-badge legacy">Power BI</span>
+            <span class="arch-badge legacy">20+ Spreadsheets</span>
+          </div>
+          <div class="arch-hub-row" style="margin-top:12px;">
+            <span class="arch-badge pain">Manual data transfer</span>
+            <span class="arch-badge pain">No audit trail</span>
+            <span class="arch-badge pain">Shadow CRM</span>
+          </div>
+        </div>
+        <div class="arch-data-layer" style="background:#C62828;">
+          <p>Data layer: Fragmented across 5+ systems &middot; No single customer record &middot; Manual dedup &middot; Shadow CRM in spreadsheets</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- AFTER STATE -->
+    <div class="arch-view" id="arch-after">
+      <div class="arch-diagram">
+        <div class="arch-layer">
+          <div class="arch-layer-title">Customer Channels</div>
+          <div class="arch-badges">
+            <span class="arch-badge">Phone (Telephony)</span>
+            <span class="arch-badge">Email (HubSpot)</span>
+            <span class="arch-badge">WhatsApp</span>
+            <span class="arch-badge">Website</span>
+            <span class="arch-badge">Walk-in</span>
+          </div>
+        </div>
+        <div class="arch-arrow">&#8595;</div>
+        <div class="arch-layer hubspot">
+          <div class="arch-layer-title">HubSpot &mdash; Single CRM Platform</div>
+          <div class="arch-badges">
+            <span class="arch-badge crm">CRM &mdash; One Portal &middot; Four Brands &middot; Shared Customer Database &middot; Team-Specific Views</span>
+          </div>
+          <div class="arch-hub-row">
+            <span class="arch-badge hub">Marketing Hub Enterprise<small>Campaigns &middot; Emails &middot; Attribution</small></span>
+            <span class="arch-badge hub">Sales Hub Professional<small>Pipelines &middot; Forecasting &middot; Leads</small></span>
+          </div>
+          <div class="arch-hub-row">
+            <span class="arch-badge hub">Service Hub Professional<small>Shared Inbox &middot; Tickets &middot; SLAs</small></span>
+            <span class="arch-badge hub">Operations Hub<small>Data Sync &middot; Dedup &middot; Automation</small></span>
+          </div>
+        </div>
+        <div class="arch-arrow">&#8593;&#8595;</div>
+        <div class="arch-layer">
+          <div class="arch-layer-title">Integrations</div>
+          <div class="arch-badges">
+            <span class="arch-badge">Storeganise (Invoices + Orders)</span>
+            <span class="arch-badge">Total Recall (Work Orders)</span>
+            <span class="arch-badge">iPlicit (Finance)</span>
+            <span class="arch-badge">KELLYSOPS Middleware</span>
+            <span class="arch-badge">WordPress Websites</span>
+            <span class="arch-badge">Power BI</span>
+          </div>
+        </div>
+        <div class="arch-data-layer">
+          <p>Data layer: Clean + trusted &middot; Single customer record &middot; Automated dedup &middot; Invoice + work order visibility &middot; Full comms trail</p>
+        </div>
+      </div>
+
+      <!-- Ecosystem summary -->
+      <div class="eco-summary">
+        <div class="eco-col retiring">
+          <h4>Retiring / Reducing</h4>
+          <span class="eco-pill retiring">Boom SMS</span>
+          <span class="eco-pill retiring">20+ Spreadsheets</span>
+          <span class="eco-pill retiring">Shadow CRM</span>
+          <span class="eco-pill retiring">B2B Portal</span>
+          <span class="eco-pill retiring">Spaceways Portal</span>
+        </div>
+        <div class="eco-col continuing">
+          <h4>Continuing / Integrating</h4>
+          <span class="eco-pill continuing">Storeganise</span>
+          <span class="eco-pill continuing">Total Recall</span>
+          <span class="eco-pill continuing">iPlicit</span>
+          <span class="eco-pill continuing">KELLYSOPS</span>
+          <span class="eco-pill continuing">WordPress</span>
+          <span class="eco-pill continuing">Power BI</span>
+        </div>
+        <div class="eco-col arriving">
+          <h4>New (HubSpot)</h4>
+          <span class="eco-pill arriving">Marketing Hub Enterprise</span>
+          <span class="eco-pill arriving">Sales Hub Professional</span>
+          <span class="eco-pill arriving">Service Hub Professional</span>
+          <span class="eco-pill arriving">Operations Hub</span>
+          <span class="eco-pill arriving">Single Customer View</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- PORTAL CONSOLIDATION -->
+    <div class="portal-visual reveal reveal-init">
+      <h3>Three Portals &rarr; One Platform, Four Brands</h3>
+      <div class="portals-row">
+        <div class="portal-box b2c"><h4>Kelly's Self Storage</h4><p>B2C &middot; Sales Pro + Marketing Pro</p><div class="stat-sm">12,973 contacts &middot; 9,268 deals &middot; 266 workflows</div></div>
+        <div class="portal-box b2b"><h4>Kelly's Document Storage</h4><p>B2B &middot; Marketing Pro</p><div class="stat-sm">21,725 contacts &middot; 2,078 deals &middot; 201 workflows</div></div>
+        <div class="portal-box student"><h4>Spaceways</h4><p>Student &middot; Marketing Pro + Sales Starter</p><div class="stat-sm">9,566 contacts &middot; 1,258 deals &middot; 112 workflows</div></div>
+      </div>
+      <div class="merge-arrow">&darr;</div>
+      <div class="unified-box">
+        <h4>One HubSpot Enterprise Portal</h4>
+        <p>Shared CRM database &middot; Brand-level marketing separation &middot; Team-specific views &middot; Single login</p>
+        <div class="brand-tags">
+          <span class="brand-tag b2c">Kelly's Self Storage</span>
+          <span class="brand-tag b2b">Foster Harrington</span>
+          <span class="brand-tag student">Spaceways</span>
+          <span class="brand-tag removals">Lamberts</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- APPROACH -->
+<section id="approach">
+  <div class="container" style="width:100%;">
+    <div class="section-label reveal reveal-init">The Approach</div>
+    <h2 class="section-title reveal reveal-init">Two Phases to Full Value</h2>
+    <p class="section-subtitle reveal reveal-init">A managed implementation by BBD Boom. Phase 1 consolidates everything into one clean portal. Phase 2 activates what's new and builds your team's capability over 12 months.</p>
+    <div class="workstreams-grid" style="grid-template-columns:repeat(2,1fr);">
+      <div class="workstream-card reveal reveal-init">
+        <div class="ws-icon">&#127959;&#65039;</div>
+        <h3>Phase 1: Consolidation (Lift &amp; Shift)</h3>
+        <ul>
+          <li>Portal audit &amp; data mapping</li>
+          <li>Data migration (API-based)</li>
+          <li>Brand / business unit setup</li>
+          <li>Workflow rationalisation</li>
+          <li>Integration architecture</li>
+          <li>Pilot migration &amp; UAT</li>
+        </ul>
+      </div>
+      <div class="workstream-card reveal reveal-init">
+        <div class="ws-icon">&#128640;</div>
+        <h3>Phase 2: Activation &amp; Capability Building</h3>
+        <ul>
+          <li><strong>Fixed:</strong> Process re-engineering workshops</li>
+          <li><strong>Fixed:</strong> Service Hub essentials onboarding</li>
+          <li><strong>Retainer:</strong> Sales &amp; marketing optimisation</li>
+          <li><strong>Retainer:</strong> Coaching &amp; knowledge transfer</li>
+          <li><strong>Retainer:</strong> Implementation support (budget dependent)</li>
+          <li>&pound;1,500/mo &middot; &pound;180/hr &middot; 12 months</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- PHASES DETAIL -->
+<section id="phases">
+  <div class="container" style="width:100%;">
+    <div class="section-label reveal reveal-init">The Plan</div>
+    <h2 class="section-title reveal reveal-init">Detailed Deliverables</h2>
+    <p class="section-subtitle reveal reveal-init">Click any deliverable to see its detail. Three phases of tightly scoped work.</p>
+
+    <div class="phase-block reveal reveal-init">
+      <div class="phase-header">
+        <div class="phase-number">Phase 1</div>
+        <h3>Portal Consolidation (Lift &amp; Shift)</h3>
+        <div class="phase-date">April &mdash; July 2026 &middot; Fixed Price</div>
+      </div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Project Kick-Off &amp; Discovery</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-label">Specification</div><div class="spec-text">Kick-off meeting, governance setup, detailed audit of all three portals, field mapping, API constraint identification, migration scope confirmation.</div><div class="spec-label">Deliverables</div><div class="spec-text">Migration scope document &middot; Object and property mapping matrix &middot; Inclusion/exclusion list &middot; Phase 1 timeline</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Destination Portal Preparation</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-label">Specification</div><div class="spec-text">Configure HubSpot Brands, align schema across portals, prepare pipelines and lifecycle stages, set up user roles, teams and permissions.</div><div class="spec-label">Deliverables</div><div class="spec-text">Consolidated portal ready for migration &middot; Brand structure for Self Storage, Document Storage, Spaceways &middot; CRM schema aligned</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Pilot Migration &amp; UAT</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-label">Specification</div><div class="spec-text">Pilot migration of representative data sample, internal QA, client-led testing, configuration refinement based on feedback.</div><div class="spec-label">Deliverables</div><div class="spec-text">Pilot validation report &middot; UAT testing checklist &middot; Confirmed migration readiness</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>CRM Architecture Implementation</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-label">Specification</div><div class="spec-text">Pipeline rationalisation, lifecycle stages, lead handling framework, workflow rationalisation, baseline reporting and dashboards.</div><div class="spec-label">Deliverables</div><div class="spec-text">Simplified pipeline structure &middot; Lead management framework &middot; Rationalised workflows &middot; Baseline dashboards</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Go-Live Migration &amp; Cutover</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-label">Specification</div><div class="spec-text">Final migration runbook, production migration of all CRM records, post-migration validation, delta migrations, 2 hours team training.</div><div class="spec-label">Deliverables</div><div class="spec-text">Migration runbook &middot; Final consolidated portal &middot; Validated data &middot; Team training</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Post Go-Live Support</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-label">Specification</div><div class="spec-text">Two-week support window, issue triage, system stabilisation, final project review.</div><div class="spec-label">Deliverables</div><div class="spec-text">Post-go-live support &middot; Final documentation &middot; Formal project sign-off</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Integration Architecture &amp; Specification</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-label">Specification</div><div class="spec-text">Review APIs and integration mechanisms for Storeganise, Total Recall, iPlicit and existing middleware. Define data flows, system-of-record designations, and CRM visibility requirements.</div><div class="spec-label">Deliverables</div><div class="spec-text">Integration architecture diagram &middot; Integration spec document &middot; Data flow mapping &middot; Prioritised Phase 2 integration roadmap</div></div></div></div>
+    </div>
+
+    <div class="phase-block reveal reveal-init">
+      <div class="phase-header">
+        <div class="phase-number">Phase 2A</div>
+        <h3>Fixed Deliverables</h3>
+        <div class="phase-date">August &mdash; October 2026 &middot; Fixed Price</div>
+      </div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Process Re-Engineering Workshops</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-label">Specification</div><div class="spec-text">Structured workshops to redesign sales, marketing and service processes for the consolidated portal. Current-state mapping, bottleneck identification, future-state design, and gap analysis against HubSpot capabilities.</div><div class="spec-label">Deliverables</div><div class="spec-text">Current-state process maps &middot; Future-state process designs &middot; Gap analysis &middot; Prioritised optimisation roadmap</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Service Hub Essentials Onboarding</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-label">Specification</div><div class="spec-text">Shared inbox configuration, ticket pipeline setup by brand, SLAs, auto-assignment rules, and team training. Gets Jody's team onto a proper triage system from day one.</div><div class="spec-label">Deliverables</div><div class="spec-text">Shared inbox live &middot; Ticket pipelines configured &middot; SLA rules active &middot; Service team trained</div></div></div></div>
+    </div>
+
+    <div class="phase-block reveal reveal-init">
+      <div class="phase-header">
+        <div class="phase-number">Phase 2B</div>
+        <h3>Capability Building Retainer</h3>
+        <div class="phase-date">August 2026 onwards &middot; &pound;1,500/month &middot; 12 months rolling</div>
+      </div>
+      <p style="font-size:.92rem;color:var(--text-med);line-height:1.7;margin-bottom:16px;">Your ongoing partnership with BBD Boom. &pound;180/hour (~8 hours/month). Primarily coaching and support, but can include hands-on implementation within the monthly budget. Additional hours available at the same rate if you want to accelerate. Rolling 12 months with 2-month notice period.</p>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Sales &amp; Marketing Optimisation</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-text">Lead object rollout, sales workspace, forecasting, quoting, pipeline hygiene. Marketing segmentation, campaigns, Apollo B2B prospecting. Delivered at your pace, guided by our team.</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Coaching &amp; Knowledge Transfer</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-text">Working alongside your team &mdash; showing them how to use the tools, build reports, configure workflows. Goal: self-sufficiency. On-site sessions available (subject to budget/travel).</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Implementation Support</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-text">Where budget allows, our team can get hands-on &mdash; building workflows, configuring reports, setting up integrations. Budget dependent: if you want to accelerate, buy additional hours at &pound;180/hr.</div></div></div></div>
+      <div class="deliverable"><button class="deliverable-toggle" onclick="this.parentElement.classList.toggle('open')"><span>Quarterly Business Reviews</span><span class="chevron">&#9660;</span></button><div class="deliverable-detail"><div class="deliverable-detail-inner"><div class="spec-text">Scheduled sessions: what's working, what's new in HubSpot, what should we prioritise next. Keeps momentum and ensures the platform evolves with the business.</div></div></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="container" style="width:100%;">
+    <div class="section-label reveal reveal-init">At a Glance</div>
+    <h2 class="section-title reveal reveal-init">April 2026 &mdash; July 2027</h2>
+    <p class="section-subtitle reveal reveal-init">Phase 1 delivers a consolidated portal. Phase 2 activates new capabilities and builds your team's confidence over 12 months.</p>
+
+    <div class="tl-grid reveal reveal-init">
+      <!-- Month headers -->
+      <div class="tl-months">
+        <div class="tl-month">&nbsp;</div>
+        <div class="tl-month">Apr</div>
+        <div class="tl-month">May</div>
+        <div class="tl-month">Jun</div>
+        <div class="tl-month">Jul</div>
+        <div class="tl-month">Aug</div>
+        <div class="tl-month">Sep</div>
+        <div class="tl-month">Oct</div>
+        <div class="tl-month">Nov</div>
+        <div class="tl-month">Dec</div>
+        <div class="tl-month">Jan</div>
+        <div class="tl-month">Feb</div>
+      </div>
+
+      <!-- Phase 1 -->
+      <div class="tl-phase-marker"><div class="tl-phase-label">Phase 1 &mdash; Consolidation (Lift &amp; Shift)</div></div>
+
+      <div class="tl-row">
+        <div class="tl-row-label">Discovery &amp; Audit</div>
+        <div class="tl-bar data" style="grid-column:2/4;">Discovery</div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-row-label">Portal Prep</div>
+        <div style="grid-column:2/3;"></div>
+        <div class="tl-bar data" style="grid-column:3/5;">Portal Config</div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-row-label">Data Migration</div>
+        <div style="grid-column:2/4;"></div>
+        <div class="tl-bar data" style="grid-column:4/6;">Migrate &amp; UAT</div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-row-label">Integration Spec</div>
+        <div style="grid-column:2/4;"></div>
+        <div class="tl-bar integration" style="grid-column:4/6;">Architecture</div>
+      </div>
+
+      <div class="tl-spacer"></div>
+
+      <!-- Phase 2A -->
+      <div class="tl-phase-marker"><div class="tl-phase-label">Phase 2A &mdash; Fixed Deliverables</div></div>
+
+      <div class="tl-row">
+        <div class="tl-row-label">Process Workshops</div>
+        <div style="grid-column:2/6;"></div>
+        <div class="tl-bar marketing" style="grid-column:6/8;">Re-Engineering</div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-row-label">Service Hub</div>
+        <div style="grid-column:2/6;"></div>
+        <div class="tl-bar service" style="grid-column:6/8;">Service Go-Live</div>
+      </div>
+
+      <div class="tl-spacer"></div>
+
+      <!-- Phase 2B -->
+      <div class="tl-phase-marker"><div class="tl-phase-label">Phase 2B &mdash; Capability Building Retainer (&pound;1,500/mo)</div></div>
+
+      <div class="tl-row">
+        <div class="tl-row-label">Coaching &amp; Support</div>
+        <div style="grid-column:2/6;"></div>
+        <div class="tl-bar kt" style="grid-column:6/13;">Ongoing &mdash; 12 months rolling</div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-row-label">Sales Optimisation</div>
+        <div style="grid-column:2/7;"></div>
+        <div class="tl-bar marketing" style="grid-column:7/11;">At your pace</div>
+      </div>
+      <div class="tl-row">
+        <div class="tl-row-label">Marketing &amp; Campaigns</div>
+        <div style="grid-column:2/8;"></div>
+        <div class="tl-bar marketing" style="grid-column:8/12;">At your pace</div>
+      </div>
+
+      <!-- Legend -->
+      <div class="tl-legend">
+        <div class="tl-legend-item"><div class="tl-legend-dot" style="background:var(--ws-data);"></div>Data &amp; Migration</div>
+        <div class="tl-legend-item"><div class="tl-legend-dot" style="background:var(--ws-marketing);"></div>Sales &amp; Marketing</div>
+        <div class="tl-legend-item"><div class="tl-legend-dot" style="background:var(--ws-service);"></div>Service</div>
+        <div class="tl-legend-item"><div class="tl-legend-dot" style="background:var(--kelly-orange);"></div>Integration</div>
+        <div class="tl-legend-item"><div class="tl-legend-dot" style="background:var(--color-warning);"></div>Coaching &amp; KT</div>
+      </div>
+    </div>
+
+    <!-- Milestones -->
+    <div class="tl-milestones reveal reveal-init">
+      <div class="tl-milestones-title">Key Milestones</div>
+      <div class="tl-ms-grid">
+        <div class="tl-ms ms-data"><div class="tl-ms-icon">&#9889;</div><div class="tl-ms-when">Jul</div><div class="tl-ms-label">Phase 1</div><div class="tl-ms-name">Foundation Live</div><div class="tl-ms-desc">Single portal. Migrated data. Brands configured. Integration architecture defined.</div></div>
+        <div class="tl-ms ms-svc"><div class="tl-ms-icon">&#128232;</div><div class="tl-ms-when">Sep</div><div class="tl-ms-label">Phase 2A</div><div class="tl-ms-name">Service Hub &amp; Processes</div><div class="tl-ms-desc">Shared inbox live. Process redesign complete. Team trained on service workflows.</div></div>
+        <div class="tl-ms ms-mkt"><div class="tl-ms-icon">&#128200;</div><div class="tl-ms-when">Ongoing</div><div class="tl-ms-label">Phase 2B</div><div class="tl-ms-name">Retainer Active</div><div class="tl-ms-desc">Coaching, sales optimisation, marketing improvements. Your pace, our expertise.</div></div>
+        <div class="tl-ms ms-mvp"><div class="tl-ms-icon">&#128640;</div><div class="tl-ms-when">Jul '27</div><div class="tl-ms-label">12 Months</div><div class="tl-ms-name">Self-Sufficient</div><div class="tl-ms-desc">Team confident. Processes embedded. Platform evolved with the business.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- INVESTMENT -->
+<section id="investment">
+  <div class="container" style="width:100%;">
+    <div class="section-label reveal reveal-init">Investment</div>
+    <h2 class="section-title reveal reveal-init">Programme Investment</h2>
+    <p class="section-subtitle reveal reveal-init">Implementation fees by phase. HubSpot licence fees are separate and quoted by HubSpot directly.</p>
+    <div class="invest-grid">
+      <div class="invest-card primary reveal reveal-init">
+        <div class="invest-phase">Phase 1</div>
+        <div class="invest-name">Consolidation (Lift &amp; Shift)</div>
+        <div class="invest-timing">April &mdash; July 2026</div>
+        <div class="invest-amount">&pound;26,800</div>
+        <div class="invest-note">Fixed price. Portal consolidation, data migration, workflow rationalisation, CRM architecture, integration design.</div>
+      </div>
+      <div class="invest-card reveal reveal-init">
+        <div class="invest-phase">Phase 2A</div>
+        <div class="invest-name">Fixed Deliverables</div>
+        <div class="invest-timing">August &mdash; October 2026</div>
+        <div class="invest-amount">&pound;TBC</div>
+        <div class="invest-note">Fixed price. Process re-engineering workshops &amp; Service Hub essentials onboarding. Pricing confirmed following Phase 1.</div>
+      </div>
+      <div class="invest-card reveal reveal-init">
+        <div class="invest-phase">Phase 2B</div>
+        <div class="invest-name">Capability Building Retainer</div>
+        <div class="invest-timing">August 2026 &mdash; 12 months rolling</div>
+        <div class="invest-amount">&pound;1,500/mo</div>
+        <div class="invest-note">&pound;180/hr (~8 hrs/month). Coaching, support &amp; implementation. 2-month notice period. Additional hours available at the same rate.</div>
+      </div>
+    </div>
+    <div class="invest-total reveal reveal-init">
+      <div class="invest-total-label">Year One Investment</div>
+      <p style="font-size:1rem;color:var(--text-med);">Phase 1: &pound;26,800 (fixed) + Phase 2A: TBC (fixed) + Phase 2B: &pound;18,000 (12 &times; &pound;1,500/mo)</p>
+      <div class="invest-total-note">Excludes HubSpot licence fees &middot; All pricing in GBP &middot; &pound;200/hr (Phase 1 &amp; 2A) &middot; &pound;180/hr (Retainer)</div>
+    </div>
+  </div>
+</section>
+
+<!-- WHY US -->
+<section id="why-us">
+  <div class="container" style="width:100%;">
+    <div class="section-label reveal reveal-init">Why Us</div>
+    <h2 class="section-title reveal reveal-init">Why BBD Boom</h2>
+    <div class="proof-points">
+      <div class="proof-point reveal reveal-init"><div class="stat">Elite</div><div class="detail">HubSpot's highest partner tier. Deep platform expertise across all Hubs.</div></div>
+      <div class="proof-point reveal reveal-init"><div class="stat">225+</div><div class="detail">HubSpot professionals across the Siloy ecosystem &mdash; Europe's leading HubSpot group.</div></div>
+      <div class="proof-point reveal reveal-init"><div class="stat">2,000+</div><div class="detail">Implementations delivered. 10+ years of HubSpot-only focus.</div></div>
+      <div class="proof-point reveal reveal-init"><div class="stat">600+</div><div class="detail">B2B and B2C clients. Storage, logistics, services, financial, professional services.</div></div>
+      <div class="proof-point reveal reveal-init"><div class="stat">Consolidation</div><div class="detail">Multi-brand portal merges. Complex middleware integrations. Operational CRM transformations.</div></div>
+      <div class="proof-point reveal reveal-init"><div class="stat">Adoption</div><div class="detail">Change management built in, not bolted on. Role-based training. Capacity building.</div></div>
+    </div>
+    <div class="siloy-bar reveal reveal-init">
+      <div class="siloy-label">The Siloy Ecosystem</div>
+      <div class="siloy-partners">Invise &middot; Webs &middot; Trialta &middot; Chili Digital &middot; Conversion Crew &middot; Vipu &middot; <strong>BBD Boom</strong> &middot; ProsperoHub &middot; LEVR</div>
+      <div class="siloy-tagline">Explore your possibilities of tomorrow, today</div>
+    </div>
+  </div>
+</section>
+
+<!-- NEXT STEPS -->
+<section id="next-steps">
+  <div class="container" style="width:100%;">
+    <div class="section-label reveal reveal-init">How to Proceed</div>
+    <h2 class="section-title reveal reveal-init">Next Steps</h2>
+    <div class="next-steps-list">
+      <div class="next-step-item reveal reveal-init"><p><strong>Review this proposal</strong> &mdash; Grant, Chris and the leadership team review the updated approach and phasing. April 2026</p></div>
+      <div class="next-step-item reveal reveal-init"><p><strong>HubSpot licence confirmation</strong> &mdash; Olivia Kirwan finalises HubSpot pricing (targeting closer to current spend). April 2026</p></div>
+      <div class="next-step-item reveal reveal-init"><p><strong>Agree Phase 1 scope and investment</strong> &mdash; Final commercials for signature. Target: April 2026</p></div>
+      <div class="next-step-item reveal reveal-init"><p><strong>Kick-off</strong> &mdash; Project begins. Discovery &amp; data audit sprint. April 2026</p></div>
+    </div>
+    <div class="cta-box reveal reveal-init">
+      <p style="color:var(--text-med);font-size:1rem;margin-bottom:4px;">Elite HubSpot partner. Deep consolidation expertise.</p>
+      <p style="color:var(--text-dark);font-size:1.15rem;font-weight:600;margin-bottom:24px;">44,000 customer records finally in one place. One portal. Four brands. A team equipped to act.</p>
+      <a href="https://www.bbdboom.com/meetings/adamlewis/video-call-on-inbound-with-adam-lewis-30-mins?uuid=b78dc4c3-5ce3-4f7b-9e81-1a554194c9f6" class="btn">Book a Call with Adam &rarr;</a>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <p>Prepared by BBD Boom for Kelly's Storage | April 2026 | Confidential</p>
+  <p style="margin-top:4px;"><a href="https://www.bbdboom.com" style="color:var(--accent);text-decoration:none;">bbdboom.com</a></p>
+</footer>
+
+<script>
+// Architecture toggle
+function showArch(view) {
+  document.querySelectorAll('.arch-view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.arch-toggle-btn').forEach(b => b.classList.remove('active'));
+  if (view === 'before') {
+    document.getElementById('arch-before').classList.add('active');
+    document.querySelector('.arch-toggle-btn.before').classList.add('active');
+  } else {
+    document.getElementById('arch-after').classList.add('active');
+    document.querySelector('.arch-toggle-btn.after').classList.add('active');
+  }
+}
+
+// Reveal on scroll
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('active');
+    }
+  });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal-init').forEach(el => observer.observe(el));
+
+// Active nav link
+const navLinks = document.querySelectorAll('.nav-link');
+const sections = document.querySelectorAll('section[id]');
+window.addEventListener('scroll', () => {
+  let current = '';
+  sections.forEach(section => {
+    const top = section.offsetTop - 100;
+    if (scrollY >= top) current = section.getAttribute('id');
+  });
+  navLinks.forEach(link => {
+    link.classList.remove('active');
+    if (link.getAttribute('href') === '#' + current) link.classList.add('active');
+  });
+});
+</script>
+
+</body>
+</html>
